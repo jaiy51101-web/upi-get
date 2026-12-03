@@ -179,10 +179,14 @@
         <form method="POST" action="{{ route('settings.redirect-domains') }}" class="card p-6 lg:col-span-2 space-y-4">
             @csrf
             <div>
-                <label for="redirect_domains" class="label">Domains</label>
-                <textarea id="redirect_domains" name="redirect_domains" rows="4" maxlength="2000" style="min-height: 7rem;" class="input font-mono @error('redirect_domains') border-red-400 @enderror" placeholder="example.com&#10;shop.example.com">{{ old('redirect_domains', implode("\n", $user->allowedRedirectDomains())) }}</textarea>
-                <p class="help">Enter one hostname per line, without https:// or a path. Only these domains can receive payment return redirects.</p>
-                @error('redirect_domains')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                <label for="redirect_domains" class="label">Allowed hostnames</label>
+                @php($domainList = old('redirect_domains', implode("\n", $user->allowedRedirectDomains())))
+                <textarea id="redirect_domains" name="redirect_domains" rows="4" maxlength="2000"
+                    class="input font-mono" placeholder="shop.example.com" spellcheck="false" autocapitalize="none"
+                    aria-describedby="redirect_domains_help{{ $errors->has('redirect_domains') ? ' redirect_domains_error' : '' }}"
+                    @error('redirect_domains') aria-invalid="true" @enderror>{{ is_string($domainList) ? $domainList : '' }}</textarea>
+                <p id="redirect_domains_help" class="help">Enter one hostname per line. Each entry allows HTTPS returns to that hostname and its subdomains. Leave the list empty to disable checkout redirects.</p>
+                @error('redirect_domains')<p id="redirect_domains_error" class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <div class="flex justify-end"><button class="btn btn-primary">Save allowed domains</button></div>
         </form>
